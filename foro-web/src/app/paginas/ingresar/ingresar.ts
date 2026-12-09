@@ -19,14 +19,15 @@ export class Ingresar {
     clave: ['', Validators.required],
   });
 
-  enviar(): void {
+  async enviar(): Promise<void> {
     this.mensaje = '';
     if (this.form.invalid) {
       this.form.markAllAsTouched();
       return;
     }
     const { correo, clave } = this.form.getRawValue();
-    if (!this.sesion.ingresar(correo, clave)) {
+    const usuario = await this.sesion.ingresar(correo, clave);
+    if (!usuario) {
       this.mensaje = 'Correo o clave incorrectos.';
       return;
     }

@@ -1,80 +1,70 @@
-import { Injectable, signal } from '@angular/core';
+import { Injectable, inject, signal } from '@angular/core';
+import { firstValueFrom } from 'rxjs';
 
 import { ComentarioFabrica } from '../fabrica/comentario-fabrica';
 import { TemaFabrica } from '../fabrica/tema-fabrica';
 import { UsuarioFabrica } from '../fabrica/usuario-fabrica';
 import { Categoria, Comentario, Tema, Usuario } from '../modelos/foro.model';
+import {
+  ComentarioRespuesta,
+  ForoApi,
+  TemaRespuesta,
+  UsuarioRespuesta,
+} from '../servicios/foro-api';
 
 @Injectable({ providedIn: 'root' })
 export class ForoDatos {
-  readonly categorias = signal<Categoria[]>([
-    { id: 1, nombre: 'Programacion', descripcion: 'Codigo, lenguajes y buenas practicas' },
-    { id: 2, nombre: 'Bases de datos', descripcion: 'Modelado, SQL y Oracle' },
-    { id: 3, nombre: 'Redes', descripcion: 'Protocolos, infraestructura y conectividad' },
-    { id: 4, nombre: 'Seguridad informatica', descripcion: 'Proteccion de datos y accesos' },
-    { id: 5, nombre: 'Desarrollo web', descripcion: 'APIs, frontend y arquitectura web' },
-  ]);
+  private readonly api = inject(ForoApi);
+  private readonly usuarioFabrica = inject(UsuarioFabrica);
+  private readonly temaFabrica = inject(TemaFabrica);
+  private readonly comentarioFabrica = inject(ComentarioFabrica);
 
-  readonly usuarios = signal<Usuario[]>([
-    { id: 1, nombre: 'Administrador Nexo', correo: 'admin@nexo.cl', clave: 'Admin123!', rol: 'ADMINISTRADOR' },
-    { id: 2, nombre: 'Ana Riquelme', correo: 'ana@nexo.cl', clave: 'Ana1234!', rol: 'USUARIO' },
-    { id: 3, nombre: 'Leo Soto', correo: 'leo@nexo.cl', clave: 'Leo1234!', rol: 'USUARIO' },
-  ]);
+  readonly categorias = signal<Categoria[]>([]);
+  readonly temas = signal<Tema[]>([]);
+  readonly busqueda = signal<Tema[]>([]);
+  readonly usuarios = signal<Usuario[]>([]);
+  readonly temasModeracion = signal<Tema[]>([]);
+  readonly comentariosModeracion = signal<Comentario[]>([]);
 
-  readonly temas = signal<Tema[]>([
-    {
-      id: 1,
-      titulo: 'Como ordenar un repositorio de microservicios',
-      contenido: 'Cada servicio vive en su propia carpeta y comparte la misma base Oracle.',
-      fechaCreacion: '2026-11-10T15:00:00.000Z',
-      estado: 'PUBLICADO',
-      categoriaId: 1,
-      autorId: 2,
-    },
-    {
-      id: 2,
-      titulo: 'Wallet de Oracle Cloud en Spring Boot',
-      contenido: 'La clave no va en el codigo: se lee desde la variable ORACLE_PASSWORD.',
-      fechaCreacion: '2026-11-11T18:30:00.000Z',
-      estado: 'PUBLICADO',
-      categoriaId: 2,
-      autorId: 3,
-    },
-    {
-      id: 3,
-      titulo: 'Grilla de 12 columnas en el front',
-      contenido: 'Con Bootstrap la misma pantalla se acomoda en telefono, tablet y escritorio.',
-      fechaCreacion: '2026-11-12T12:15:00.000Z',
-      estado: 'PUBLICADO',
-      categoriaId: 5,
-      autorId: 2,
-    },
-  ]);
+  async cargar(): Promise<void> {
+    try {
+      const [categorias, temas, usuarios] = await Promise.all([
+        firstValueFrom(this.api.categorias()),
+        firstValueFrom(this.api.temas()),
+        firstValueFrom(this.api.usuarios()),
+      ]);
+      this.categorias.set(categorias);
+      this.temas.set(temas.map((tema) => this.temaDe(tema)));
+      this.usuarios.set(usuarios.map((usuario) => this.usuarioDe(usuario)));
+    } catch {
+      this.categorias.set([]);
+      this.temas.set([]);
+      this.usuarios.set([]);
+    }
+  }
 
-  readonly comentarios = signal<Comentario[]>([
-    {
-      id: 1,
-      contenido: 'Me sirvio separar usuarios, publicaciones y moderacion.',
-      fechaCreacion: '2026-11-10T16:10:00.000Z',
-      estado: 'PUBLICADO',
-      temaId: 1,
-      autorId: 3,
-    },
-    {
-      id: 2,
-      contenido: 'El alias biblio_low alcanza para las pruebas.',
-      fechaCreacion: '2026-11-11T19:00:00.000Z',
-      estado: 'PUBLICADO',
-      temaId: 2,
-      autorId: 2,
-    },
-  ]);
+  async buscar(texto: string, categoriaId?: number): Promise<void> {
+    try {
+      const temas = await firstValueFrom(this.api.buscarTemas(texto, categoriaId));
+      this.busqueda.set(temas.map((tema) => this.temaDe(tema)));
+    } catch {
+      this.busqueda.set([]);
+    }
+  }
 
-  constructor(
-    private readonly usuarioFabrica: UsuarioFabrica,
-    private readonly temaFabrica: TemaFabrica,
-    private readonly comentarioFabrica: ComentarioFabrica,
-  ) {}
+  async cargarModeracion(): Promise<void> {
+    try {
+      const [temas, comentarios] = await Promise.all([
+        firstValueFrom(this.api.temasModeracion()),
+        firstValueFrom(this.api.comentariosModeracion()),
+      ]);
+      this.temasModeracion.set(temas.map((tema) => this.temaDe(tema)));
+      this.comentariosModeracion.set(comentarios.map((comentario) => this.comentarioDe(comentario)));
+    } catch {
+      this.temasModeracion.set([]);
+      this.comentariosModeracion.set([]);
+    }
+  }
 
   categoria(id: number): Categoria | undefined {
     return this.categorias().find((categoria) => categoria.id === id);
@@ -82,11 +72,6 @@ export class ForoDatos {
 
   usuario(id: number): Usuario | undefined {
     return this.usuarios().find((usuario) => usuario.id === id);
-  }
-
-  usuarioPorCorreo(correo: string): Usuario | undefined {
-    const normalizado = correo.trim().toLowerCase();
-    return this.usuarios().find((usuario) => usuario.correo === normalizado);
   }
 
   temasPublicados(texto = '', categoriaId?: number): Tema[] {
@@ -109,70 +94,69 @@ export class ForoDatos {
     return this.temas().find((tema) => tema.id === id && tema.estado === 'PUBLICADO');
   }
 
-  comentariosPublicados(temaId: number): Comentario[] {
-    return this.comentarios().filter((comentario) => comentario.temaId === temaId && comentario.estado === 'PUBLICADO');
+  async obtenerDetalle(id: number): Promise<{ tema: Tema; comentarios: Comentario[] }> {
+    const detalle = await firstValueFrom(this.api.detalle(id));
+    return {
+      tema: this.temaDe(detalle.tema),
+      comentarios: detalle.comentarios.map((comentario) => this.comentarioDe(comentario)),
+    };
   }
 
-  crearUsuario(nombre: string, correo: string, clave: string): Usuario {
-    const usuario = this.usuarioFabrica.crear({
-      id: this.siguienteId(this.usuarios()),
-      nombre,
-      correo,
-      clave,
-    });
-    this.usuarios.update((lista) => [...lista, usuario]);
-    return usuario;
-  }
-
-  actualizarUsuario(id: number, nombre: string, correo: string, clave?: string): void {
-    this.usuarios.update((lista) =>
-      lista.map((usuario) =>
-        usuario.id === id
-          ? {
-              ...usuario,
-              nombre: nombre.trim(),
-              correo: correo.trim().toLowerCase(),
-              clave: clave && clave.length > 0 ? clave : usuario.clave,
-            }
-          : usuario,
-      ),
-    );
-  }
-
-  crearTema(titulo: string, contenido: string, categoriaId: number, autorId: number): Tema {
-    const tema = this.temaFabrica.crear({
-      id: this.siguienteId(this.temas()),
-      titulo,
-      contenido,
+  async crearTema(titulo: string, contenido: string, categoriaId: number, autorId: number): Promise<Tema> {
+    const creado = await firstValueFrom(this.api.crearTema({
+      titulo: titulo.trim(),
+      contenido: contenido.trim(),
       categoriaId,
       autorId,
-    });
-    this.temas.update((lista) => [tema, ...lista]);
+    }));
+    const tema = this.temaDe(creado);
+    await this.cargar();
     return tema;
   }
 
-  crearComentario(contenido: string, temaId: number, autorId: number): Comentario {
-    const comentario = this.comentarioFabrica.crear({
-      id: this.siguienteId(this.comentarios()),
-      contenido,
-      temaId,
+  async crearComentario(contenido: string, temaId: number, autorId: number): Promise<Comentario> {
+    const creado = await firstValueFrom(this.api.crearComentario(temaId, {
+      contenido: contenido.trim(),
       autorId,
+    }));
+    return this.comentarioDe(creado);
+  }
+
+  async banearTema(id: number, administradorId: number): Promise<boolean> {
+    try {
+      await firstValueFrom(this.api.banearTema(id, administradorId));
+      await Promise.all([this.cargarModeracion(), this.cargar()]);
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  async banearComentario(id: number, administradorId: number): Promise<boolean> {
+    try {
+      await firstValueFrom(this.api.banearComentario(id, administradorId));
+      await Promise.all([this.cargarModeracion(), this.cargar()]);
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  private usuarioDe(respuesta: UsuarioRespuesta): Usuario {
+    return this.usuarioFabrica.crear({
+      id: respuesta.id,
+      nombre: respuesta.nombre,
+      correo: respuesta.correo,
+      clave: '',
+      rol: respuesta.rol,
     });
-    this.comentarios.update((lista) => [...lista, comentario]);
-    return comentario;
   }
 
-  banearTema(id: number): void {
-    this.temas.update((lista) => lista.map((tema) => (tema.id === id ? { ...tema, estado: 'BANEADO' } : tema)));
+  private temaDe(respuesta: TemaRespuesta): Tema {
+    return this.temaFabrica.crear(respuesta);
   }
 
-  banearComentario(id: number): void {
-    this.comentarios.update((lista) =>
-      lista.map((comentario) => (comentario.id === id ? { ...comentario, estado: 'BANEADO' } : comentario)),
-    );
-  }
-
-  private siguienteId(lista: { id: number }[]): number {
-    return lista.reduce((maximo, item) => Math.max(maximo, item.id), 0) + 1;
+  private comentarioDe(respuesta: ComentarioRespuesta): Comentario {
+    return this.comentarioFabrica.crear(respuesta);
   }
 }

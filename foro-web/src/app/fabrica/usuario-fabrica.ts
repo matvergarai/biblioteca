@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 
-import { Usuario } from '../modelos/foro.model';
+import { Rol, Usuario } from '../modelos/foro.model';
 import { Fabrica } from './fabrica';
 
 export interface UsuarioDatos {
@@ -8,6 +8,7 @@ export interface UsuarioDatos {
   nombre: string;
   correo: string;
   clave: string;
+  rol?: Rol;
 }
 
 @Injectable({ providedIn: 'root' })
@@ -21,6 +22,6 @@ export class UsuarioFabrica extends Fabrica<Usuario, UsuarioDatos> {
     usuario.nombre = datos.nombre.trim();
     usuario.correo = datos.correo.trim().toLowerCase();
     usuario.clave = datos.clave;
-    usuario.rol = 'USUARIO';
+    usuario.rol = datos.rol ?? 'USUARIO';
   }
 }

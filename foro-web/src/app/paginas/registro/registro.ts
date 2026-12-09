@@ -25,14 +25,14 @@ export class Registro {
     { validators: clavesIguales('clave', 'confirmar') },
   );
 
-  enviar(): void {
+  async enviar(): Promise<void> {
     this.mensaje = '';
     if (this.form.invalid) {
       this.form.markAllAsTouched();
       return;
     }
     const { nombre, correo, clave } = this.form.getRawValue();
-    const error = this.sesion.registrar(nombre, correo, clave);
+    const error = await this.sesion.registrar(nombre, correo, clave);
     if (error) {
       this.mensaje = error;
       return;

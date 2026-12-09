@@ -24,7 +24,7 @@ export class Perfil {
     { validators: clavesIguales('clave', 'confirmar') },
   );
 
-  enviar(): void {
+  async enviar(): Promise<void> {
     this.mensaje = '';
     this.listo = false;
     if (this.form.invalid) {
@@ -32,7 +32,7 @@ export class Perfil {
       return;
     }
     const { nombre, correo, clave } = this.form.getRawValue();
-    const error = this.sesion.actualizarPerfil(nombre, correo, clave);
+    const error = await this.sesion.actualizarPerfil(nombre, correo, clave);
     if (error) {
       this.mensaje = error;
       return;

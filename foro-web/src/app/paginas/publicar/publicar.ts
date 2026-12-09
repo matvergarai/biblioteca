@@ -21,7 +21,7 @@ export class Publicar {
     categoriaId: ['', Validators.required],
   });
 
-  enviar(): void {
+  async enviar(): Promise<void> {
     const autor = this.sesion.actual();
     if (!autor) {
       return;
@@ -31,7 +31,7 @@ export class Publicar {
       return;
     }
     const { titulo, contenido, categoriaId } = this.form.getRawValue();
-    const tema = this.foro.crearTema(titulo, contenido, Number(categoriaId), autor.id);
+    const tema = await this.foro.crearTema(titulo, contenido, Number(categoriaId), autor.id);
     void this.router.navigate(['/temas', tema.id]);
   }
 }

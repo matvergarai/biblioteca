@@ -24,7 +24,7 @@ export class Recuperar {
     { validators: clavesIguales('clave', 'confirmar') },
   );
 
-  enviar(): void {
+  async enviar(): Promise<void> {
     this.mensaje = '';
     this.listo = false;
     if (this.form.invalid) {
@@ -32,7 +32,7 @@ export class Recuperar {
       return;
     }
     const { correo, clave } = this.form.getRawValue();
-    const error = this.sesion.recuperar(correo, clave);
+    const error = await this.sesion.recuperar(correo, clave);
     if (error) {
       this.mensaje = error;
       return;

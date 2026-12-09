@@ -1,11 +1,10 @@
 import { DatePipe } from '@angular/common';
-import { Component, inject } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
+import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { map } from 'rxjs';
 
 import { ForoDatos } from '../../datos/foro-datos';
+import { Comentario, Tema } from '../../modelos/foro.model';
 import { Sesion } from '../../servicios/sesion';
 
 @Component({
@@ -16,23 +15,29 @@ import { Sesion } from '../../servicios/sesion';
 export class TemaDetalle {
   readonly foro = inject(ForoDatos);
   readonly sesion = inject(Sesion);
-  private readonly temaId = toSignal(
-    inject(ActivatedRoute).paramMap.pipe(map((params) => Number(params.get('id')))),
-    { initialValue: 0 },
-  );
+  private readonly idActual = signal(0);
+  private readonly actual = signal<Tema | null>(null);
+  private readonly comentariosLista = signal<Comentario[]>([]);
   mensaje = '';
 
   readonly form = inject(FormBuilder).nonNullable.group({
     contenido: ['', [Validators.required, Validators.maxLength(2000)]],
   });
 
+  constructor() {
+    inject(ActivatedRoute).paramMap.subscribe((params) => {
+      const id = Number(params.get('id'));
+      this.idActual.set(Number.isNaN(id) ? 0 : id);
+      void this.leer(this.idActual());
+    });
+  }
+
   tema() {
-    return this.foro.temaPublicado(this.temaId());
+    return this.actual();
   }
 
   comentarios() {
-    const tema = this.tema();
-    return tema ? this.foro.comentariosPublicados(tema.id) : [];
+    return this.comentariosLista();
   }
 
   nombreAutor(id: number): string {
@@ -43,7 +48,7 @@ export class TemaDetalle {
     return this.foro.categoria(id)?.nombre ?? 'General';
   }
 
-  comentar(): void {
+  async comentar(): Promise<void> {
     this.mensaje = '';
     const tema = this.tema();
     const autor = this.sesion.actual();
@@ -54,8 +59,31 @@ export class TemaDetalle {
       this.form.markAllAsTouched();
       return;
     }
-    this.foro.crearComentario(this.form.controls.contenido.getRawValue(), tema.id, autor.id);
+    await this.foro.crearComentario(this.form.controls.contenido.getRawValue(), tema.id, autor.id);
     this.form.reset();
+    await this.leer(tema.id);
     this.mensaje = 'Comentario publicado.';
+  }
+
+  private async leer(id: number): Promise<void> {
+    if (!id) {
+      this.actual.set(null);
+      this.comentariosLista.set([]);
+      return;
+    }
+    try {
+      const detalle = await this.foro.obtenerDetalle(id);
+      if (this.idActual() !== id) {
+        return;
+      }
+      this.actual.set(detalle.tema);
+      this.comentariosLista.set(detalle.comentarios);
+    } catch {
+      if (this.idActual() !== id) {
+        return;
+      }
+      this.actual.set(null);
+      this.comentariosLista.set([]);
+    }
   }
 }

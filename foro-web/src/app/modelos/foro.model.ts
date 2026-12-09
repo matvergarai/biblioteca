@@ -22,7 +22,9 @@ export interface Tema {
   fechaCreacion: string;
   estado: EstadoPublicacion;
   categoriaId: number;
+  categoriaNombre?: string;
   autorId: number;
+  autorNombre?: string;
 }
 
 export interface Comentario {
@@ -32,4 +34,5 @@ export interface Comentario {
   estado: EstadoPublicacion;
   temaId: number;
   autorId: number;
+  autorNombre?: string;
 }

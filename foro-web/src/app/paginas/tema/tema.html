@@ -1,8 +1,8 @@
 @if (tema(); as actual) {
   <article>
-    <p class="nexo-kicker">{{ nombreCategoria(actual.categoriaId) }}</p>
+    <p class="nexo-kicker">{{ actual.categoriaNombre || nombreCategoria(actual.categoriaId) }}</p>
     <h1>{{ actual.titulo }}</h1>
-    <p class="nexo-ayuda">{{ nombreAutor(actual.autorId) }} · {{ actual.fechaCreacion | date: 'dd/MM/yyyy HH:mm' }}</p>
+    <p class="nexo-ayuda">{{ actual.autorNombre || nombreAutor(actual.autorId) }} · {{ actual.fechaCreacion | date: 'dd/MM/yyyy HH:mm' }}</p>
     <p class="nexo-cuerpo">{{ actual.contenido }}</p>
   </article>
   <section>
@@ -11,7 +11,7 @@
       @for (comentario of comentarios(); track comentario.id) {
         <div class="col-12">
           <article class="nexo-comentario">
-            <strong>{{ nombreAutor(comentario.autorId) }}</strong>
+            <strong>{{ comentario.autorNombre || nombreAutor(comentario.autorId) }}</strong>
             <p>{{ comentario.contenido }}</p>
           </article>
         </div>

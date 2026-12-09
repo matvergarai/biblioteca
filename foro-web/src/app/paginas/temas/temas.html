@@ -27,10 +27,10 @@
     @for (tema of resultados(); track tema.id) {
       <div class="col-12 col-lg-6">
         <a class="nexo-tarjeta" [routerLink]="['/temas', tema.id]">
-          <small>{{ nombreCategoria(tema.categoriaId) }}</small>
+          <small>{{ tema.categoriaNombre || nombreCategoria(tema.categoriaId) }}</small>
           <strong>{{ tema.titulo }}</strong>
           <span>{{ tema.contenido }}</span>
-          <small>{{ nombreAutor(tema.autorId) }}</small>
+          <small>{{ tema.autorNombre || nombreAutor(tema.autorId) }}</small>
         </a>
       </div>
     } @empty {

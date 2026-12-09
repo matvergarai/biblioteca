@@ -1,13 +1,17 @@
 import { Injectable } from '@angular/core';
 
-import { Comentario } from '../modelos/foro.model';
+import { Comentario, EstadoPublicacion } from '../modelos/foro.model';
 import { Fabrica } from './fabrica';
+import { fechaDesdeApi } from './tema-fabrica';
 
 export interface ComentarioDatos {
   id: number;
   contenido: string;
   temaId: number;
   autorId: number;
+  fechaCreacion?: string | number[];
+  estado?: EstadoPublicacion;
+  autorNombre?: string;
 }
 
 @Injectable({ providedIn: 'root' })
@@ -28,7 +32,8 @@ export class ComentarioFabrica extends Fabrica<Comentario, ComentarioDatos> {
     comentario.contenido = datos.contenido.trim();
     comentario.temaId = datos.temaId;
     comentario.autorId = datos.autorId;
-    comentario.fechaCreacion = new Date().toISOString();
-    comentario.estado = 'PUBLICADO';
+    comentario.fechaCreacion = fechaDesdeApi(datos.fechaCreacion);
+    comentario.estado = datos.estado ?? 'PUBLICADO';
+    comentario.autorNombre = datos.autorNombre;
   }
 }

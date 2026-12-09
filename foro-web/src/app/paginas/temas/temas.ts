@@ -18,10 +18,13 @@ export class Temas {
     categoriaId: [this.route.snapshot.queryParamMap.get('categoriaId') ?? ''],
   });
 
+  constructor() {
+    this.buscarActual();
+    this.form.valueChanges.subscribe(() => this.buscarActual());
+  }
+
   resultados() {
-    const { texto, categoriaId } = this.form.getRawValue();
-    const id = categoriaId ? Number(categoriaId) : undefined;
-    return this.foro.temasPublicados(texto, id);
+    return this.foro.busqueda();
   }
 
   nombreCategoria(id: number): string {
@@ -30,5 +33,10 @@ export class Temas {
 
   nombreAutor(id: number): string {
     return this.foro.usuario(id)?.nombre ?? 'Usuario';
+  }
+
+  private buscarActual(): void {
+    const { texto, categoriaId } = this.form.getRawValue();
+    void this.foro.buscar(texto, categoriaId ? Number(categoriaId) : undefined);
   }
 }

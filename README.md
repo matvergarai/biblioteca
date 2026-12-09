@@ -41,8 +41,8 @@ Nexo repite el mismo patrón en TypeScript, en `foro-web/src/app/fabrica`.
 | Clase               | Qué produce                                             |
 |---------------------|---------------------------------------------------------|
 | `Fabrica<T, R>`     | El algoritmo `crear`.                                   |
-| `UsuarioFabrica`    | Un usuario con rol `USUARIO` y el correo en minúsculas. |
-| `TemaFabrica`       | Un tema con estado `PUBLICADO` y la fecha de creación.  |
-| `ComentarioFabrica` | Un comentario publicado, ligado al tema y al autor.     |
+| `UsuarioFabrica`    | Un usuario con el rol indicado y el correo en minúsculas. Si no viene rol, queda `USUARIO`. |
+| `TemaFabrica`       | Un tema con la fecha de la API, o la de ahora, y estado `PUBLICADO` si no viene otro.       |
+| `ComentarioFabrica` | Un comentario ligado al tema y al autor, con la fecha que devuelve la API.                  |
 
-`ForoDatos` guarda esas instancias en listas. El front no llama a los microservicios: las pantallas leen y modifican esas colecciones. El administrador, al banear, cambia el estado a `BANEADO` y el listado público deja de mostrar ese registro.
+`ForoDatos` pide esas instancias a las fábricas con lo que responden los microservicios. El front llama a usuarios (`8081`), publicaciones (`8082`) y moderación (`8083`). El listado público usa `GET /temas`, que no incluye lo baneado. La pantalla de moderación lee `GET /moderacion/temas` y `GET /moderacion/comentarios`, y banea con el id del administrador en sesión.
