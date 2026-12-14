@@ -105,7 +105,7 @@ describe('pantallas', () => {
     );
     await fallo;
     fixture.detectChanges();
-    expect(pantalla.mensaje).toBe('Correo o clave incorrectos.');
+    expect(pantalla.mensaje()).toBe('Correo o clave incorrectos.');
     expect(fixture.nativeElement.textContent).toContain('incorrectos');
 
     pantalla.form.setValue({ correo: 'ana@nexo.cl', clave: 'Ana1234!' });
@@ -151,7 +151,7 @@ describe('pantallas', () => {
     );
     await repetido;
     fixture.detectChanges();
-    expect(pantalla.mensaje).toContain('Ya existe');
+    expect(pantalla.mensaje()).toContain('Ya existe');
 
     pantalla.form.setValue({
       nombre: 'Nueva',
@@ -187,7 +187,7 @@ describe('pantallas', () => {
     http().expectOne(`${URL_USUARIOS}/usuarios`).flush(USUARIOS);
     await nadie;
     fixture.detectChanges();
-    expect(pantalla.mensaje).toBe('No hay una cuenta con ese correo.');
+    expect(pantalla.mensaje()).toBe('No hay una cuenta con ese correo.');
 
     pantalla.form.setValue({ correo: 'leo@nexo.cl', clave: 'Nueva123!', confirmar: 'Nueva123!' });
     const hecho = pantalla.enviar();
@@ -196,7 +196,7 @@ describe('pantallas', () => {
     http().expectOne(`${URL_USUARIOS}/usuarios/3`).flush(USUARIOS[2]);
     await hecho;
     fixture.detectChanges();
-    expect(pantalla.listo).toBeTrue();
+    expect(pantalla.listo()).toBeTrue();
     expect(fixture.nativeElement.textContent).toContain('clave fue actualizada');
   });
 
@@ -221,13 +221,13 @@ describe('pantallas', () => {
     );
     await repetido;
     fixture.detectChanges();
-    expect(pantalla.mensaje).toContain('Ya existe');
+    expect(pantalla.mensaje()).toContain('Ya existe');
 
     pantalla.form.setValue({ nombre: 'Ana Editada', correo: 'ana@nexo.cl', clave: 'Otra123!', confirmar: 'Otra123!' });
     const hecho = pantalla.enviar();
     http().expectOne(`${URL_USUARIOS}/usuarios/2`).flush({ ...ANA, nombre: 'Ana Editada' });
     await hecho;
-    expect(pantalla.listo).toBeTrue();
+    expect(pantalla.listo()).toBeTrue();
     fixture.detectChanges();
     expect(fixture.nativeElement.textContent).toContain('Perfil actualizado.');
     expect(TestBed.inject(Sesion).actual()?.nombre).toBe('Ana Editada');
@@ -393,7 +393,7 @@ describe('pantallas', () => {
     await turno();
     await publicado;
     harness.detectChanges();
-    expect(vacio.mensaje).toBe('Comentario publicado.');
+    expect(vacio.mensaje()).toBe('Comentario publicado.');
     expect(vacio.comentarios().length).toBe(1);
     expect(harness.routeNativeElement?.textContent).toContain('Usuario');
 

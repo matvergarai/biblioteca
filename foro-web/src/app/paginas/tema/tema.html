@@ -31,8 +31,8 @@
             <small class="nexo-error">El comentario no puede superar 2000 caracteres.</small>
           }
         </div>
-        @if (mensaje) {
-          <div class="col-12"><p class="nexo-ok">{{ mensaje }}</p></div>
+        @if (mensaje()) {
+          <div class="col-12"><p class="nexo-ok">{{ mensaje() }}</p></div>
         }
         <div class="col-12">
           <button class="btn nexo-btn" type="submit">Comentar</button>

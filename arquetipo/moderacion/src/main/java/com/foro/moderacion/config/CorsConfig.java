@@ -14,7 +14,10 @@ public class CorsConfig {
 	@Bean
 	public CorsFilter corsFilter() {
 		CorsConfiguration configuracion = new CorsConfiguration();
-		configuracion.setAllowedOriginPatterns(List.of("http://localhost:*", "http://127.0.0.1:*"));
+		configuracion.setAllowedOriginPatterns(List.of(
+				"http://localhost:*",
+				"http://127.0.0.1:*",
+				"https://*.trycloudflare.com"));
 		configuracion.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
 		configuracion.setAllowedHeaders(List.of("*"));
 		UrlBasedCorsConfigurationSource origen = new UrlBasedCorsConfigurationSource();

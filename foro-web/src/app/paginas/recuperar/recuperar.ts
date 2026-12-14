@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 
@@ -12,8 +12,8 @@ import { claveSegura, clavesIguales } from '../../validacion/clave';
 })
 export class Recuperar {
   private readonly sesion = inject(Sesion);
-  mensaje = '';
-  listo = false;
+  readonly mensaje = signal('');
+  readonly listo = signal(false);
 
   readonly form = inject(FormBuilder).nonNullable.group(
     {
@@ -25,8 +25,8 @@ export class Recuperar {
   );
 
   async enviar(): Promise<void> {
-    this.mensaje = '';
-    this.listo = false;
+    this.mensaje.set('');
+    this.listo.set(false);
     if (this.form.invalid) {
       this.form.markAllAsTouched();
       return;
@@ -34,10 +34,10 @@ export class Recuperar {
     const { correo, clave } = this.form.getRawValue();
     const error = await this.sesion.recuperar(correo, clave);
     if (error) {
-      this.mensaje = error;
+      this.mensaje.set(error);
       return;
     }
-    this.listo = true;
+    this.listo.set(true);
     this.form.reset();
   }
 }

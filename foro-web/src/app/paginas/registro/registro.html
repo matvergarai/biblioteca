@@ -51,8 +51,8 @@
         <small class="nexo-error">Las claves no coinciden.</small>
       }
     </div>
-    @if (mensaje) {
-      <div class="col-12"><p class="nexo-error">{{ mensaje }}</p></div>
+    @if (mensaje()) {
+      <div class="col-12"><p class="nexo-error">{{ mensaje() }}</p></div>
     }
     <div class="col-12">
       <button class="btn nexo-btn" type="submit">Crear cuenta</button>

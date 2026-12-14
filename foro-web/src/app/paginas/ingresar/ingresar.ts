@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 
@@ -12,7 +12,7 @@ import { Sesion } from '../../servicios/sesion';
 export class Ingresar {
   private readonly sesion = inject(Sesion);
   private readonly router = inject(Router);
-  mensaje = '';
+  readonly mensaje = signal('');
 
   readonly form = inject(FormBuilder).nonNullable.group({
     correo: ['', [Validators.required, Validators.email]],
@@ -20,7 +20,7 @@ export class Ingresar {
   });
 
   async enviar(): Promise<void> {
-    this.mensaje = '';
+    this.mensaje.set('');
     if (this.form.invalid) {
       this.form.markAllAsTouched();
       return;
@@ -28,7 +28,7 @@ export class Ingresar {
     const { correo, clave } = this.form.getRawValue();
     const usuario = await this.sesion.ingresar(correo, clave);
     if (!usuario) {
-      this.mensaje = 'Correo o clave incorrectos.';
+      this.mensaje.set('Correo o clave incorrectos.');
       return;
     }
     void this.router.navigateByUrl('/');

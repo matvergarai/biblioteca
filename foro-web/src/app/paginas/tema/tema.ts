@@ -18,7 +18,7 @@ export class TemaDetalle {
   private readonly idActual = signal(0);
   private readonly actual = signal<Tema | null>(null);
   private readonly comentariosLista = signal<Comentario[]>([]);
-  mensaje = '';
+  readonly mensaje = signal('');
 
   readonly form = inject(FormBuilder).nonNullable.group({
     contenido: ['', [Validators.required, Validators.maxLength(2000)]],
@@ -49,7 +49,7 @@ export class TemaDetalle {
   }
 
   async comentar(): Promise<void> {
-    this.mensaje = '';
+    this.mensaje.set('');
     const tema = this.tema();
     const autor = this.sesion.actual();
     if (!tema || !autor) {
@@ -62,7 +62,7 @@ export class TemaDetalle {
     await this.foro.crearComentario(this.form.controls.contenido.getRawValue(), tema.id, autor.id);
     this.form.reset();
     await this.leer(tema.id);
-    this.mensaje = 'Comentario publicado.';
+    this.mensaje.set('Comentario publicado.');
   }
 
   private async leer(id: number): Promise<void> {

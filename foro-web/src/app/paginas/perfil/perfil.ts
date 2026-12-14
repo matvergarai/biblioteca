@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 
 import { Sesion } from '../../servicios/sesion';
@@ -11,8 +11,8 @@ import { claveSegura, clavesIguales } from '../../validacion/clave';
 })
 export class Perfil {
   readonly sesion = inject(Sesion);
-  mensaje = '';
-  listo = false;
+  readonly mensaje = signal('');
+  readonly listo = signal(false);
 
   readonly form = inject(FormBuilder).nonNullable.group(
     {
@@ -25,8 +25,8 @@ export class Perfil {
   );
 
   async enviar(): Promise<void> {
-    this.mensaje = '';
-    this.listo = false;
+    this.mensaje.set('');
+    this.listo.set(false);
     if (this.form.invalid) {
       this.form.markAllAsTouched();
       return;
@@ -34,10 +34,10 @@ export class Perfil {
     const { nombre, correo, clave } = this.form.getRawValue();
     const error = await this.sesion.actualizarPerfil(nombre, correo, clave);
     if (error) {
-      this.mensaje = error;
+      this.mensaje.set(error);
       return;
     }
-    this.listo = true;
+    this.listo.set(true);
     this.form.controls.clave.reset('');
     this.form.controls.confirmar.reset('');
   }

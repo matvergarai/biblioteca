@@ -36,10 +36,10 @@
         <small class="nexo-error">Las claves no coinciden.</small>
       }
     </div>
-    @if (mensaje) {
-      <div class="col-12"><p class="nexo-error">{{ mensaje }}</p></div>
+    @if (mensaje()) {
+      <div class="col-12"><p class="nexo-error">{{ mensaje() }}</p></div>
     }
-    @if (listo) {
+    @if (listo()) {
       <div class="col-12"><p class="nexo-ok">La clave fue actualizada. Ya puedes iniciar sesion.</p></div>
     }
     <div class="col-12">
