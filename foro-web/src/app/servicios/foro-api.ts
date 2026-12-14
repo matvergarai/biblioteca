@@ -4,9 +4,9 @@ import { Observable } from 'rxjs';
 
 import { Rol, EstadoPublicacion } from '../modelos/foro.model';
 
-export const URL_USUARIOS = 'http://localhost:8081';
-export const URL_PUBLICACIONES = 'http://localhost:8082';
-export const URL_MODERACION = 'http://localhost:8083';
+export const URL_USUARIOS = '/svc/usuarios';
+export const URL_PUBLICACIONES = '/svc/publicaciones';
+export const URL_MODERACION = '/svc/moderacion';
 
 export interface UsuarioRespuesta {
   id: number;
